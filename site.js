@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.forms['add-form'];
 
@@ -14,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const price = formData.get('price').trim();
             const author = formData.get('author').trim();
 
-         
             console.log('--- Данные из формы ---');
             for (let [key, value] of formData.entries()) {
                 console.log(`${key}: ${value}`);
@@ -24,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 Swal.fire({
                     icon: 'error',
                     title: 'Ошибка!',
-                    text: 'Пожалуйста, заполните все обязательные поля (Заголовок, Категория, Описание, Имя).',
+                    text: 'Пожалуйста, заполните все обязательные поля.',
                     confirmButtonColor: '#6b5b4e'
                 });
                 return; 
@@ -37,7 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 timer: 1500,
                 showConfirmButton: false
             }).then(() => {
-
                 const CATEGORY_MAP = {
                     'Работа':   { badge: 'cat-rabota',   border: '#f39c12' },
                     'Услуги':   { badge: 'cat-uslugi',   border: '#9b59b6' },
