@@ -1,11 +1,10 @@
-// site.js
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.forms['add-form'];
 
     if (form) {
         form.addEventListener('submit', function(event) {
-            event.preventDefault(); // Предотвращаем перезагрузку страницы
+            event.preventDefault(); 
 
             const formData = new FormData(form);
             
@@ -15,13 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const price = formData.get('price').trim();
             const author = formData.get('author').trim();
 
-            // Вывод данных в консоль (для проверки задания)
+         
             console.log('--- Данные из формы ---');
             for (let [key, value] of formData.entries()) {
                 console.log(`${key}: ${value}`);
             }
 
-            // Валидация полей
             if (!title || !desc || !category || !author) {
                 Swal.fire({
                     icon: 'error',
@@ -32,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return; 
             }
 
-            // Успешная отправка
             Swal.fire({
                 icon: 'success',
                 title: 'Успешно!',
@@ -40,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 timer: 1500,
                 showConfirmButton: false
             }).then(() => {
-                // Создание новой карточки
+
                 const CATEGORY_MAP = {
                     'Работа':   { badge: 'cat-rabota',   border: '#f39c12' },
                     'Услуги':   { badge: 'cat-uslugi',   border: '#9b59b6' },
@@ -75,12 +72,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const grid = document.getElementById('ads-grid');
                 grid.insertAdjacentHTML('afterbegin', cardHTML);
 
-                // Закрываем форму и очищаем её
                 form.reset();
                 document.getElementById('modal-add').classList.remove('show');
                 document.body.style.overflow = '';
                 
-                // Сбрасываем фильтр на "Все сразу", чтобы новый элемент был виден
                 const allBtn = document.querySelector('.filter-btn[data-category="Все сразу"]');
                 if (allBtn) allBtn.click();
             });
