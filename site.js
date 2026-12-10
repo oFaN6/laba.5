@@ -1,83 +1,11 @@
 // site.js
 
 document.addEventListener('DOMContentLoaded', () => {
-    
-    // ==========================================
-    // 1. ЛОГИКА ФИЛЬТРАЦИИ И ПОИСКА (восстановлено)
-    // ==========================================
-    let activeCategory = 'Все сразу';
-    let searchQuery = '';
-
-    function applyFilters() {
-        const cards = document.querySelectorAll('#ads-grid .note-card');
-        let visible = 0;
-
-        cards.forEach(card => {
-            // Проверяем совпадение категории
-            const catMatch = activeCategory === 'Все сразу' || card.dataset.category === activeCategory;
-            // Проверяем совпадение поиска
-            const searchMatch = searchQuery === '' ||
-                card.dataset.title.includes(searchQuery) ||
-                card.dataset.desc.includes(searchQuery);
-
-            if (catMatch && searchMatch) {
-                card.classList.remove('hidden');
-                visible++;
-            } else {
-                card.classList.add('hidden');
-            }
-        });
-
-        // Показываем заглушку, если ничего не найдено
-        let empty = document.getElementById('empty-state');
-        if (visible === 0) {
-            if (!empty) {
-                empty = document.createElement('div');
-                empty.id = 'empty-state';
-                empty.className = 'empty-state';
-                empty.textContent = '😕 Ничего не найдено. Попробуйте изменить фильтр или запрос.';
-                document.getElementById('ads-grid').appendChild(empty);
-            }
-        } else if (empty) {
-            empty.remove();
-        }
-    }
-
-    // Обработчики для кнопок-фильтров (вкладок)
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            // Снимаем активный класс со всех кнопок
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            // Добавляем активный класс на нажатую
-            btn.classList.add('active');
-            // Обновляем переменную категории
-            activeCategory = btn.dataset.category;
-            // Применяем фильтры
-            applyFilters();
-        });
-    });
-
-    // Обработчик для поля поиска
-    const searchInput = document.getElementById('search-input');
-    let timer;
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-                searchQuery = searchInput.value.trim().toLowerCase();
-                applyFilters();
-            }, 200); // Небольшая задержка (дебаунс), чтобы не искать на каждую букву
-        });
-    }
-
-    // ==========================================
-    // 2. ОБРАБОТКА ФОРМЫ (Задание 5)
-    // ==========================================
     const form = document.forms['add-form'];
 
     if (form) {
         form.addEventListener('submit', function(event) {
-            event.preventDefault();
+            event.preventDefault(); // Предотвращаем перезагрузку страницы
 
             const formData = new FormData(form);
             
@@ -87,14 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const price = formData.get('price').trim();
             const author = formData.get('author').trim();
 
-            // Вывод в консоль разработчика
+            // Вывод данных в консоль (для проверки задания)
             console.log('--- Данные из формы ---');
             for (let [key, value] of formData.entries()) {
                 console.log(`${key}: ${value}`);
             }
-            console.log('-----------------------');
 
-            // Валидация
+            // Валидация полей
             if (!title || !desc || !category || !author) {
                 Swal.fire({
                     icon: 'error',
@@ -105,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return; 
             }
 
-            // Успех
+            // Успешная отправка
             Swal.fire({
                 icon: 'success',
                 title: 'Успешно!',
@@ -113,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 timer: 1500,
                 showConfirmButton: false
             }).then(() => {
-                // Логика создания карточки
+                // Создание новой карточки
                 const CATEGORY_MAP = {
                     'Работа':   { badge: 'cat-rabota',   border: '#f39c12' },
                     'Услуги':   { badge: 'cat-uslugi',   border: '#9b59b6' },
@@ -146,18 +73,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
 
                 const grid = document.getElementById('ads-grid');
-                const empty = document.getElementById('empty-state');
-                if (empty) empty.remove();
-                
                 grid.insertAdjacentHTML('afterbegin', cardHTML);
 
-                // Сброс формы и закрытие окна
+                // Закрываем форму и очищаем её
                 form.reset();
                 document.getElementById('modal-add').classList.remove('show');
                 document.body.style.overflow = '';
                 
-                // Применяем фильтры заново, чтобы новая карточка отобразилась корректно
-                applyFilters();
+                // Сбрасываем фильтр на "Все сразу", чтобы новый элемент был виден
+                const allBtn = document.querySelector('.filter-btn[data-category="Все сразу"]');
+                if (allBtn) allBtn.click();
             });
         });
     }
